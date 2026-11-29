@@ -25,6 +25,7 @@ app.add_middleware(
     allow_origins=[
         "https://book-my-venue-2v9wfh0uw-alooba.vercel.app",
         "https://book-my-venue-cz3cooio8-alooba.vercel.app",
+        "book-my-venue-git-alooba-mvp-alooba.vercel.app"
     ],
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_credentials=True,
