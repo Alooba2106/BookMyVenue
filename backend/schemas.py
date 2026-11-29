@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class VenueCreate(BaseModel):
-    owner_id: int
+    owner_id: Optional[int] = None
     name: str = Field(..., min_length=1)
     location: str = Field(..., min_length=1)
     category: str = Field(..., min_length=1)

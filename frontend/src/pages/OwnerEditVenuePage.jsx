@@ -33,10 +33,10 @@ function OwnerEditVenuePage() {
     fetchVenue();
   }, [venueId]);
 
- async function handleSubmit(event) {
+  async function handleSubmit(event) {
   event.preventDefault();
 
-  const ownerId = localStorage.getItem("ownerId");
+  const ownerToken = localStorage.getItem("ownerToken");
 
   const updatedVenue = {
     name: name.trim(),
@@ -49,12 +49,14 @@ function OwnerEditVenuePage() {
     description: description.trim(),
   };
 
-  const response = await fetch(
-    `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/venues/${venueId}`,
+ 
+   const response = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}/venues/${venueId}`,
     {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${ownerToken}`,
       },
       body: JSON.stringify(updatedVenue),
     }

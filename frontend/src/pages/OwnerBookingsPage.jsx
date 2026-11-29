@@ -3,17 +3,23 @@ import { useEffect, useState } from "react";
 function OwnerBookingsPage() {
   const [bookings, setBookings] = useState([]);
 
-  useEffect(() => {
+ useEffect(() => {
     async function fetchBookings() {
       const ownerId = localStorage.getItem("ownerId");
+      const ownerToken = localStorage.getItem("ownerToken");
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/bookings`
+        `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/bookings`,
+        {
+          headers: {
+            Authorization: `Bearer ${ownerToken}`,
+          },
+        }
       );
 
       const data = await response.json();
       console.log(data);
-      setBookings(data);
+      setBookings(response.ok ? data : []);
     }
 
     fetchBookings();

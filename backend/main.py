@@ -19,12 +19,14 @@ from database import engine, Base
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "https://your-frontend-url.vercel.app"
+        "https://book-my-venue-2v9wfh0uw-alooba.vercel.app",
+        "https://book-my-venue-cz3cooio8-alooba.vercel.app",
     ],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

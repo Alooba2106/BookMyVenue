@@ -8,19 +8,29 @@ function OwnerVenuesPage() {
   useEffect(() => {
     async function fetchOwnerVenues() {
       const ownerId = localStorage.getItem("ownerId");
+      const ownerToken = localStorage.getItem("ownerToken");
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/venues`
+        `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/venues`,
+        {
+          headers: {
+            Authorization: `Bearer ${ownerToken}`,
+          },
+        }
       );
 
       const data = await response.json();
-      setVenues(data);
+      setVenues(response.ok ? data : []);
     }
 
     fetchOwnerVenues();
   }, []);
 
-  async function handleDelete(venueId) {
+ 
+
+ 
+
+ async function handleDelete(venueId) {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this venue?"
     );
@@ -28,11 +38,15 @@ function OwnerVenuesPage() {
     if (!confirmDelete) return;
 
     const ownerId = localStorage.getItem("ownerId");
+    const ownerToken = localStorage.getItem("ownerToken");
 
     const response = await fetch(
       `${import.meta.env.VITE_API_BASE_URL}/owners/${ownerId}/venues/${venueId}`,
       {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${ownerToken}`,
+        },
       }
     );
 

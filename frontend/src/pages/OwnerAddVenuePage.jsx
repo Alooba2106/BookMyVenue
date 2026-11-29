@@ -14,18 +14,40 @@ function OwnerAddVenuePage() {
 
   const navigate = useNavigate();
 
-  async function handleSubmit(event) {
+   async function handleSubmit(event) {
     event.preventDefault();
 
-    const ownerId = localStorage.getItem("ownerId");
+    if (
+      !name.trim() ||
+      !location.trim() ||
+      !category.trim() ||
+      !image.trim() ||
+      !amenities.trim() ||
+      !description.trim()
+    ) {
+      alert("All fields are required");
+      return;
+    }
+
+    if (price <= 0) {
+      alert("Price must be greater than 0");
+      return;
+    }
+
+    if (capacity <= 0) {
+      alert("Capacity must be greater than 0");
+      return;
+    }
+
+    const ownerToken = localStorage.getItem("ownerToken");
 
     const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/venues`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${ownerToken}`,
       },
       body: JSON.stringify({
-        owner_id: Number(ownerId),
         name,
         location,
         category,
@@ -38,27 +60,7 @@ function OwnerAddVenuePage() {
         slot_template: slotTemplate,
       }),
     });
-    if (
-  !name.trim() ||
-  !location.trim() ||
-  !category.trim() ||
-  !image.trim() ||
-  !amenities.trim() ||
-  !description.trim()
-) {
-  alert("All fields are required");
-  return;
-}
 
-if (price <= 0) {
-  alert("Price must be greater than 0");
-  return;
-}
-
-if (capacity <= 0) {
-  alert("Capacity must be greater than 0");
-  return;
-}
     if (response.ok) {
       alert("Venue added successfully");
       navigate("/owner/venues");

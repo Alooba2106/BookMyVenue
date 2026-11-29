@@ -20,7 +20,9 @@ function UserRegister() {
       body: JSON.stringify({ name, email, password }),
     });
 
-    const data = await response.json();
+
+
+const data = await response.json()
 
     if (!response.ok) {
       alert(data.detail || "Registration failed");

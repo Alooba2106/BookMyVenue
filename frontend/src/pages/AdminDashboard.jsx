@@ -31,17 +31,33 @@ function AdminDashboard() {
       .then((data) => setBookings(data));
   }, [navigate]);
 
-  function approveOwner(id) {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/${id}/approve`, {
-      method: "PUT",
-    })
-      .then((res) => res.json())
-      .then(() => {
-        setOwners((prevOwners) =>
-          prevOwners.filter((owner) => owner.id !== id)
-        );
-      });
+async function approveOwner(id) {
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/owners/${id}/approve`,
+      {
+        method: "PUT",
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.detail || "Owner approval failed");
+      return;
+    }
+
+    setOwners((prevOwners) =>
+      prevOwners.filter((owner) => owner.id !== id)
+    );
+
+    alert("Owner approved successfully!");
+  } catch (error) {
+    console.error("Approval error:", error);
+    alert("Unable to connect to the backend");
   }
+}
+
 
   function handleLogout() {
     localStorage.removeItem("admin");

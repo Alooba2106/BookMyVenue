@@ -1,8 +1,9 @@
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from auth import get_db
+from auth import get_db, get_current_owner
+from models.owner import Owner
 from models.venue import Venue
 from models.slot import Slot
 from schemas import VenueCreate, VenueUpdate
@@ -27,9 +28,13 @@ def get_venue(venue_id:int, db: Session = Depends(get_db)):
     return venue
 
 @router.post("/venues")
-def create_venue(venue: VenueCreate, db: Session = Depends(get_db)):
+def create_venue(
+    venue: VenueCreate,
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
+):
     new_venue = Venue(
-        owner_id=venue.owner_id,
+        owner_id=current_owner.id,
         name=venue.name,
         location=venue.location,
         category=venue.category,
@@ -79,8 +84,9 @@ def create_venue(venue: VenueCreate, db: Session = Depends(get_db)):
 @router.put("/venues/{venue_id}")
 def update_venue(
     venue_id: int,
-    updated_venue: VenueCreate,
-    db: Session = Depends(get_db)
+    updated_venue: VenueUpdate,
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
     ):
     venue = db.query(Venue).filter(
         Venue.id == venue_id
@@ -89,12 +95,13 @@ def update_venue(
     if venue is None:
         return {"message": "Venue not found"}
 
-    venue.name = updated_venue.name
-    venue.location = updated_venue.location
-    venue.price = updated_venue.price
-    venue.capacity = updated_venue.capacity
-    venue.amenities = updated_venue.amenities
-    venue.status = updated_venue.status
+    if venue.owner_id != current_owner.id:
+        raise HTTPException(status_code=403, detail="Not authorized to modify this venue")
+
+    update_data = updated_venue.dict(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(venue, key, value)
 
     db.commit()
     db.refresh(venue)

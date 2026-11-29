@@ -84,8 +84,16 @@ def get_my_venues(
     return venues
 
 
+
 @router.get("/owners/{owner_id}/venues")
-def get_owner_venues(owner_id: int, db: Session = Depends(get_db)):
+def get_owner_venues(
+    owner_id: int,
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
+):
+    if owner_id != current_owner.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view these venues")
+
     venues = db.query(Venue).filter(Venue.owner_id == owner_id).all()
     return venues
 
@@ -95,8 +103,12 @@ def update_owner_venue(
     owner_id: int,
     venue_id: int,
     venue: VenueUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
 ):
+    if owner_id != current_owner.id:
+        raise HTTPException(status_code=403, detail="Not authorized to modify this venue")
+
     existing_venue = db.query(Venue).filter(
         Venue.id == venue_id,
         Venue.owner_id == owner_id
@@ -120,8 +132,12 @@ def update_owner_venue(
 def owner_delete_venue(
     owner_id: int,
     venue_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
 ):
+    if owner_id != current_owner.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this venue")
+
     venue = db.query(Venue).filter(
         Venue.id == venue_id,
         Venue.owner_id == owner_id
@@ -149,8 +165,12 @@ def owner_delete_venue(
 @router.get("/owners/{owner_id}/bookings")
 def get_owner_bookings_by_owner_id(
     owner_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_owner: Owner = Depends(get_current_owner)
 ):
+    if owner_id != current_owner.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view these bookings")
+
     bookings = (
         db.query(Booking, User, Venue, Slot)
         .join(User, Booking.user_id == User.id)

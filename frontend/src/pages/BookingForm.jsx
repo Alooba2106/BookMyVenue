@@ -22,7 +22,7 @@ function BookingForm() {
   useEffect(() => {
     async function fetchBlockedDates() {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/${venueId}/blocked-dates`
+        `${import.meta.env.VITE_API_BASE_URL}/venues/${venueId}/blocked-dates`
       );
       const data = await response.json();
       setBlockedDates(data.map((item) => new Date(item.blocked_date)));
@@ -41,7 +41,7 @@ function BookingForm() {
 
     async function fetchSlots() {
       const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/${venueId}/slots-with-status?event_date=${formattedDate}`
+        `${import.meta.env.VITE_API_BASE_URL}/venues/${venueId}/slots-with-status?event_date=${formattedDate}`
       );
       const data = await response.json();
       setSlots(data);
